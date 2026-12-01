@@ -1325,12 +1325,33 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     sc.stage.addEventListener('pointerleave', function () { if (i !== activeIdx) stop(sc.cur, false); });
   });
   // Hero previews: each plays only while its headline word is hovered.
-  document.querySelectorAll('.hero-head .hl[data-peek]').forEach(function (hl) {
-    const v = document.querySelector('.peek[data-peek="' + hl.dataset.peek + '"] .s-clip');
+  const peekClip = function (hl) { return document.querySelector('.peek[data-peek="' + hl.dataset.peek + '"] .s-clip'); };
+  const heroLines = Array.from(document.querySelectorAll('.hero-head .hl[data-peek]'));
+  let introTimer = 0;
+  function introOff() {
+    clearTimeout(introTimer);
+    heroLines.forEach(function (hl) { if (hl.classList.contains('is-on')) { hl.classList.remove('is-on'); stop(peekClip(hl), true); } });
+  }
+  heroLines.forEach(function (hl) {
+    const v = peekClip(hl);
     if (!v) return; guard(v);
-    hl.addEventListener('mouseenter', function () { play(v); });
+    hl.addEventListener('mouseenter', function () { introOff(); play(v); });
     hl.addEventListener('mouseleave', function () { stop(v, true); });
   });
+  // First visit only: run through the three lines once so the hover is discoverable. Any real hover takes over.
+  (function () {
+    const KEY = 'nbs-hero-intro-seen', STEP = 2200;   // ms each line stays lit
+    try { if (localStorage.getItem(KEY)) return; localStorage.setItem(KEY, '1'); } catch (e) { return; }
+    if (motionQ.matches || !window.matchMedia('(hover: hover)').matches) return;
+    let i = 0;
+    (function next() {
+      introOff();
+      const hl = heroLines[i++];
+      if (!hl) return;
+      hl.classList.add('is-on'); play(peekClip(hl));
+      introTimer = setTimeout(next, STEP);
+    })();
+  })();
   if ('IntersectionObserver' in window && stageFrame) {
     new IntersectionObserver(function (es) { frameVisible = es[es.length - 1].isIntersecting; syncPlayback(); }, { threshold: 0.25 }).observe(stageFrame);
   }

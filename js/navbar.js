@@ -31,18 +31,23 @@
     '<div class="sitenav-brand" id="brandSwitch">' +
       '<a class="sitenav-logo" href="index.html">' +
         '<img class="sitenav-logo-nbs" src="assets/nbs-logo-dark.png" alt="NbS Tool" width="188" height="80" />' +
-        '<span class="sitenav-logo-rule" aria-hidden="true"></span>' +
-        '<img class="sitenav-logo-scene" src="assets/scene-logo.png" alt="SCeNe Coalition" width="360" height="133" />' +
       '</a>' +
-      '<button class="sitenav-switch" type="button" aria-label="Other SCeNe Coalition tools" aria-expanded="false" aria-controls="brandSwitchMenu">' + CHEV + '</button>' +
+      '<span class="sitenav-logo-rule" aria-hidden="true"></span>' +
+      '<button class="sitenav-switch" type="button" aria-expanded="false" aria-controls="brandSwitchMenu" aria-describedby="brandSwitchTip"><span>Other<br>Product</span>' + CHEV +
+        // Same tooltip pattern as Help: hidden from the name, read as the description.
+        '<span class="sitenav-switch-tip" id="brandSwitchTip" aria-hidden="true">See other SCeNe Coalition NbS digital products</span></button>' +
       '<div class="sitenav-switch-menu" id="brandSwitchMenu" hidden>' +
-        '<p class="ssm-head">SCeNe Coalition tools</p>' +
-        '<a class="ssm-item is-current" href="index.html" aria-current="page">' +
-          '<b>NbS Tool</b><span>Understand your area with credible spatial data.</span></a>' +
-        // TODO(design): these three need real destinations; rendered as non-links until then.
-        '<div class="ssm-item is-unavailable"><b>NbS Criteria</b><span>Build climate, biodiversity and social integrity into the project.</span></div>' +
-        '<div class="ssm-item is-unavailable"><b>NbS Incubator</b><span>Turn an early idea into a fundable project.</span></div>' +
-        '<div class="ssm-item is-unavailable"><b>NbS Portfolio</b><span>Find high-integrity nature-based projects in the region.</span></div>' +
+        // The PNG is the two-line lockup; CSS crops it to the mark and the name is set live in Poppins.
+        '<a class="ssm-item ssm-scene" href="https://scenecoalition.org" target="_blank" rel="noopener">' +
+          '<img src="assets/scene-logo.png" alt="" width="133" height="133" loading="lazy" />SCeNe Coalition</a>' +
+        '<hr class="ssm-rule" />' +
+        '<a class="ssm-item" href="index.html" aria-current="page">' +
+          '<img src="assets/logos/nbs-tool_horizontal_dark.svg" alt="NbS Tool" width="274" height="76" loading="lazy" />' +
+          '<span class="ssm-current">Current</span></a>' +
+        // TODO(design): Criteria and Portfolio need real destinations; rendered as non-links until then.
+        '<div class="ssm-item"><img src="assets/logos/nbs-criteria_horizontal_dark.svg" alt="NbS Criteria" width="340" height="76" loading="lazy" /></div>' +
+        '<div class="ssm-item is-disabled" aria-disabled="true"><img src="assets/logos/nbs-portfolio_horizontal_dark.svg" alt="NbS Portfolio" width="356" height="76" loading="lazy" />' +
+          '<span class="ssm-tag ssm-soon">Coming soon</span></div>' +
       '</div>' +
     '</div>';
   }

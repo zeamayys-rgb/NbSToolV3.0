@@ -14,7 +14,8 @@
 const ecoIcons = {
   forest:   `<img class="eco-logo" src="assets/pathway/eco-forest.svg" alt="Forest" />`,
   mangrove: `<img class="eco-logo" src="assets/pathway/eco-mangrove.svg" alt="Mangrove" />`,
-  peatland: `<img class="eco-logo" src="assets/pathway/eco-peatland.svg" alt="Peatland" />`
+  peatland: `<img class="eco-logo" src="assets/pathway/eco-peatland.svg" alt="Peatland" />`,
+  wildlife: `<svg class="eco-logo eco-logo--wildlife" role="img" aria-label="Wildlife Conservation" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M180-475q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Zm109-189q-29-29-29-71t29-71q29-29 71-29t71 29q29 29 29 71t-29 71q-29 29-71 29t-71-29Zm240 0q-29-29-29-71t29-71q29-29 71-29t71 29q29 29 29 71t-29 71q-29 29-71 29t-71-29Zm251 189q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM266-75q-45 0-75.5-34.5T160-191q0-52 35.5-91t70.5-77q29-31 50-67.5t50-68.5q22-26 51-43t63-17q34 0 63 16t51 42q28 32 49.5 69t50.5 69q35 38 70.5 77t35.5 91q0 47-30.5 81.5T694-75q-54 0-107-9t-107-9q-54 0-107 9t-107 9Z"/></svg>`
 };
 
 /* Activities, benefits and indicators mirror NbS_Activities_Flow_v2.html —
@@ -471,6 +472,21 @@ const ecosystems = [
         { cat:'Climate', benefit:'Reduced emissions from deforestation and degradation', inds:['Peatland Carbon Emissions', 'Nitrous Oxide (N₂O) Flux', 'Methane (CH4) Flux', 'Peatland Carbon Emissions due to fires', 'Drained Peatland Area', 'Peat Subsidence Rate'] },
     ]},
   ]},
+  /* Wildlife Conservation (DEC-100) — not an ecosystem: one list of suggested
+     activities offered alongside every ecosystem. Shown in the Data Analyser
+     Step 4 card and the Monitoring Plan Step 1. No benefits or indicators are
+     defined for these yet (TODO(design)), so `benefits` is empty on purpose. */
+  { id:'wildlife', name:'Wildlife Conservation', pwLabel:'Conservation', pwClass:'purple', colorCls:'wildlife', conservation:true, activities:[
+    { id:'wc-1', name:'Protect wildlife species core habitat by establishing or expanding protected area through legal protection.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-2', name:'Maintain and manage the wildlife species protected area.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-3', name:'Restore degraded wildlife species habitat.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-4', name:'Train rangers, practitioners and community members in relevant wildlife conservation skills.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-5', name:'Enforcing sustainable wildlife harvest limits and regulating trade through permits, quotas, and aquarium/NTFP-trade control.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-6', name:'Reduce pressure on wildlife species/habitat by developing and promoting alternative livelihoods.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-7', name:'Return the species to suitable habitat where it can establish.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-8', name:'Incentivise wildlife species conservation through certification, market mechanism and direct payments.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] },
+    { id:'wc-9', name:'Build public awareness on wildlife species conservation through campaigns and formal education.', pw:'CONSERVE', type:'Recommended', checked:false, benefits:[] }
+  ]},
 ];
 
 // Derive flat indicator lists (Step 3 accordions & the indicator editor) plus
@@ -486,7 +502,7 @@ ecosystems.forEach(e => e.activities.forEach(a => {
   a.freq = first.freq || 'Annually';
 }));
 
-const INTV_LABEL = { PROTECT:'Protect', MANAGE:'Manage', RESTORE:'Restore' };
+const INTV_LABEL = { PROTECT:'Protect', MANAGE:'Manage', RESTORE:'Restore', CONSERVE:'Conservation' };
 const EMPTY_IC = `<svg viewBox="0 0 24 24" fill="none"><path d="M3 5h18M6 5l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M4 4l16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function findAct(id) { for (const e of ecosystems) { const a = e.activities.find(x => x.id === id); if (a) return a; } return null; }
 
@@ -496,17 +512,19 @@ function findAct(id) { for (const e of ecosystems) { const a = e.activities.find
    Used by F05 "Create Monitoring Plan" Step 1 AND F05.0 Step 3.
    Edit this builder (or the data above) and BOTH pages update together.
    ────────────────────────────────────────────────────────────────────────── */
-function buildActivitySectionsHTML(activeEco, activeIntv) {
-  const PW_LABEL = { PROTECT:'PROTECT ACTIVITIES', MANAGE:'MANAGE ACTIVITIES', RESTORE:'RESTORE ACTIVITIES', CUSTOM:'CUSTOM ACTIVITIES' };
+function buildActivitySectionsHTML(activeEco, activeIntv, opts = {}) {
+  const PW_LABEL = { PROTECT:'PROTECT ACTIVITIES', MANAGE:'MANAGE ACTIVITIES', RESTORE:'RESTORE ACTIVITIES', CONSERVE:'CONSERVATION ACTIVITIES', CUSTOM:'CUSTOM ACTIVITIES' };
   const listIntv = () => [...activeIntv].map(p => INTV_LABEL[p]).join(' / ');
-  return ecosystems.map(e => {
+  // The Wildlife Conservation card is opt-in per page (opts.conservation) and
+  // ignores the Ecosystem / Intervention filters: it applies to every ecosystem.
+  return ecosystems.filter(e => !e.conservation || opts.conservation).map(e => {
     const head = `<div class="eco-head">
         <div class="eco-title">${ecoIcons[e.id]}<span>${e.name}</span></div>
         <div class="eco-badges">${e.pwLabel.split('/').map(t=>`<span class="eco-badge ${e.pwClass}">${t.trim()}</span>`).join('')}</div>
       </div>`;
 
     // Ecosystem switched off in the filter → disabled empty state.
-    if (!activeEco.has(e.id)) {
+    if (!e.conservation && !activeEco.has(e.id)) {
       return `<div class="eco-card is-off">${head}
         <div class="eco-empty">
           <div class="eco-empty-ic">${EMPTY_IC}</div>
@@ -516,7 +534,7 @@ function buildActivitySectionsHTML(activeEco, activeIntv) {
     }
 
     // Visible activities = matching the active intervention (custom activities have no pathway → always shown).
-    const visAct = e.activities.filter(a => !a.pw || activeIntv.has(a.pw));
+    const visAct = e.activities.filter(a => !a.pw || e.conservation || activeIntv.has(a.pw));
     if (visAct.length === 0) {
       // `noPicks` is set by the page when this ecosystem was filtered down to
       // nothing by the Data Analyser (F02-P4) selection — not by the filters here.
@@ -532,9 +550,9 @@ function buildActivitySectionsHTML(activeEco, activeIntv) {
     }
 
     // Group visible activities by pathway with a small section title.
-    const groups = { PROTECT:[], MANAGE:[], RESTORE:[], CUSTOM:[] };
+    const groups = { PROTECT:[], MANAGE:[], RESTORE:[], CONSERVE:[], CUSTOM:[] };
     visAct.forEach(a => groups[a.pw || 'CUSTOM'].push(a));
-    const groupsHtml = ['PROTECT','MANAGE','RESTORE','CUSTOM']
+    const groupsHtml = ['PROTECT','MANAGE','RESTORE','CONSERVE','CUSTOM']
       .filter(k => groups[k].length)
       .map(k => `
         <div class="pw-group">
@@ -544,7 +562,7 @@ function buildActivitySectionsHTML(activeEco, activeIntv) {
               <label class="act-item">
                 <input type="checkbox" data-activity="${a.id}" ${a.checked?'checked':''}/>
                 <span>${a.name}</span>
-                ${a.pw ? `<span class="act-tag pw-${a.pw.toLowerCase()}">${a.pw}</span>` : `<span class="act-tag opt">CUSTOM</span>`}
+                ${e.conservation ? '' : a.pw ? `<span class="act-tag pw-${a.pw.toLowerCase()}">${(INTV_LABEL[a.pw] || a.pw).toUpperCase()}</span>` : `<span class="act-tag opt">CUSTOM</span>`}
               </label>`).join('')}
           </div>
         </div>`).join('');

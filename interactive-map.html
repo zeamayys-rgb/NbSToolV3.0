@@ -1228,20 +1228,11 @@
     });
   });
   /* Suggested Wildlife Conservation activities — one list for every ecosystem,
-     shown in their own card. In production the card appears only when the AOI
-     overlaps a species restoration need; ponytail: the prototype shows it
-     whenever any pathway is on, to demo the UI. */
-  var CONSERVATION = [
-    { id:'wc-1', name:'Protect wildlife species core habitat by establishing or expanding protected area through legal protection.' },
-    { id:'wc-2', name:'Maintain and manage the wildlife species protected area.' },
-    { id:'wc-3', name:'Restore degraded wildlife species habitat.' },
-    { id:'wc-4', name:'Train rangers, practitioners and community members in relevant wildlife conservation skills.' },
-    { id:'wc-5', name:'Enforcing sustainable wildlife harvest limits and regulating trade through permits, quotas, and aquarium/NTFP-trade control.' },
-    { id:'wc-6', name:'Reduce pressure on wildlife species/habitat by developing and promoting alternative livelihoods.' },
-    { id:'wc-7', name:'Return the species to suitable habitat where it can establish.' },
-    { id:'wc-8', name:'Incentivise wildlife species conservation through certification, market mechanism and direct payments.' },
-    { id:'wc-9', name:'Build public awareness on wildlife species conservation through campaigns and formal education.' }
-  ];
+     from js/f05-shared.js so the Monitoring Plan lists the same ids. In
+     production the card appears only when the AOI overlaps a species
+     restoration need; ponytail: the prototype shows it whenever any pathway is
+     on, to demo the UI. */
+  var CONSERVATION = (ecosystems.find(function(e){ return e.conservation; }) || { activities:[] }).activities;
   var PW_ORDER = ['Protect','Manage','Restore'];
   var PW_CLASS = { Protect:'pw-protect', Manage:'pw-manage', Restore:'pw-restore' };
   var checkedActs = new Set();                 // ticked activity ids (F05 ids)

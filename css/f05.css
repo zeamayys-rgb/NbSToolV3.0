@@ -47,6 +47,12 @@
 
 /* ── Step 1: Activity grid ── */
 .act-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+/* Monitoring Plan Step 1: three ecosystems + Wildlife Conservation side by side */
+.act-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* each card scrolls inside a 600 px box; the header stays in view while its list scrolls */
+.act-grid--4 .eco-card { max-height: 600px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.act-grid--4 .eco-card .eco-head { position: sticky; top: calc(-1 * var(--space-16)); margin-top: calc(-1 * var(--space-16)); padding-top: var(--space-16); z-index: 1; background: inherit; }
+.f05-main--wide { max-width: none; padding-left: var(--space-32); padding-right: var(--space-32); }
 
 /* ── Step 1: header filters (Ecosystem + Intervention) ── */
 .ws-filters { display: flex; align-items: stretch; gap: 16px; flex-wrap: wrap; }
@@ -87,6 +93,11 @@
 .eco-badge { font-family: var(--font-text); font-size: 10px; border-radius: 20px; padding: 3px 10px; background: #e9f8f1; color: #044c3e; font-weight: 600; }
 .eco-badge.teal { background: rgb(236,249,249); color: rgb(15,138,143); }
 .eco-badge.olive { background: rgb(250,248,236); color: rgb(138,122,31); }
+.eco-badge.purple, .act-tag.pw-conserve, .pw-mini.pw-conserve { background: var(--bg-purple-second); color: var(--purple-800); }
+.pw-section-hd.pw-conserve .pw-dot { background: var(--purple-800); }
+.act-cell.wildlife { color: var(--purple-800); }
+.eco-logo--wildlife { padding: 3px; background: var(--bg-purple-second); color: var(--purple-800); box-sizing: border-box; }
+.mx-noind { font-size: 12px; color: var(--text-base-second); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .act-list { display: flex; flex-direction: column; gap: 8px; }
 .act-item { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: start; font-family: var(--font-text); font-size: 12px; color: rgb(74,84,104); cursor: pointer; padding: 6px 8px; border-radius: 6px; transition: background .12s; }
 .act-item:hover { background: #e9f8f1; }
@@ -228,7 +239,8 @@
    ============================================================ */
 @media (max-width: 1024px) {
   .f05-main { padding: 24px 32px 0; }
-  .act-grid { grid-template-columns: 1fr 1fr; }
+  .act-grid, .act-grid--4 { grid-template-columns: 1fr 1fr; }
+  .act-grid--4 .eco-card { max-height: 350px; } /* shorter cards in the 2×2 layout */
   .step3-grid { grid-template-columns: 1fr; }
   .sum-card { position: static; }
 }
@@ -238,7 +250,7 @@
   /* stepper becomes a vertical list */
   .f05-stepper { grid-template-columns: 1fr; gap: 8px; }
   .f05-step-arrow { display: none; }
-  .act-grid { grid-template-columns: 1fr; }
+  .act-grid, .act-grid--4 { grid-template-columns: 1fr; }
   .ws-hdr, .ws-body, .ws-footer { padding-left: 16px; padding-right: 16px; }
   .ws-footer .ws-btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
   /* dense tables scroll instead of squishing */

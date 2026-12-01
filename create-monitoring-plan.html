@@ -194,7 +194,7 @@
   <button class="dn-x" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
 <div class="f05-page" id="main" role="main" tabindex="-1">
-  <div class="f05-main">
+  <div class="f05-main f05-main--wide">
 
     <!-- PAGE HEADER -->
     <div class="f05-hdr">
@@ -266,7 +266,7 @@
           </div>
         </div>
         <div class="ws-body">
-          <div class="act-grid" id="activitySections"></div>
+          <div class="act-grid act-grid--4" id="activitySections"></div>
           <div class="sel-summary">
             <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
               <div>
@@ -476,7 +476,7 @@ function listIntv() { return [...activeIntv].map(p => INTV_LABEL[p]).join(' / ')
 
 /* ── Step 1 render ── */
 function renderActivities() {
-  document.getElementById('activitySections').innerHTML = buildActivitySectionsHTML(activeEco, activeIntv);
+  document.getElementById('activitySections').innerHTML = buildActivitySectionsHTML(activeEco, activeIntv, { conservation:true });
   wireActivityCheckboxes(updateSelection);
   updateSelection();
 }
@@ -523,8 +523,8 @@ const BEN_KNOWN = ['Nature', 'People', 'Climate'];
 /* Visible indicators for an activity given the active matrix filters + search.
    Returns [{ it, i }] preserving each indicator's original index in matrixInd. */
 function activityVisibleInds(a) {
-  if (!mxEco.has(a.eco.id)) return [];
-  if (a.pw && !mxIntv.has(a.pw)) return [];
+  if (!a.eco.conservation && !mxEco.has(a.eco.id)) return [];
+  if (a.pw && !a.eco.conservation && !mxIntv.has(a.pw)) return [];
   const q = (mxSearch || '').trim().toLowerCase();
   const actMatch = !!q && a.name.toLowerCase().includes(q);
   const out = [];
@@ -541,14 +541,17 @@ function activityVisibleInds(a) {
 /* ── Step 2 render ── */
 function renderMatrix(showOpt = false) {
   const sel = getSelected();
-  const ecos = new Set(sel.map(a => a.eco.id));
+  const ecos = new Set(sel.filter(a => !a.eco.conservation).map(a => a.eco.id)); // Wildlife Conservation isn't an ecosystem
   const indCount = sel.reduce((s,a) => s + getMatrixInds(a).filter(it => it.checked).length, 0);
   document.getElementById('step2Counts').textContent = `${ecos.size} ecosystems · ${sel.length} activities · ${indCount} indicators`;
   document.getElementById('sumActivities').textContent = sel.length;
   document.getElementById('sumEco').textContent = ecos.size;
   document.getElementById('sumIndicators').textContent = indCount;
 
-  const visByAct = sel.map(a => ({ a, vis: activityVisibleInds(a) })).filter(x => x.vis.length);
+  // An activity with no indicators at all (Wildlife Conservation, for now) keeps
+  // a row saying so, instead of silently dropping out of the matrix.
+  const noInds = a => !getMatrixInds(a).length && !mxSearch.trim() && (a.eco.conservation || mxEco.has(a.eco.id));
+  const visByAct = sel.map(a => ({ a, vis: activityVisibleInds(a) })).filter(x => x.vis.length || noInds(x.a));
 
   if (!visByAct.length) {
     document.getElementById('matrixRows').innerHTML =
@@ -561,6 +564,9 @@ function renderMatrix(showOpt = false) {
   }
 
   document.getElementById('matrixRows').innerHTML = visByAct.map(({ a, vis }) => {
+    if (!vis.length) return `<tr><td><div class="act-cell ${a.eco.colorCls}">${ecoIcons[a.eco.id]}<span>${a.name}</span></div>${a.pw ? `<span class="pw-mini pw-${a.pw.toLowerCase()}">${INTV_LABEL[a.pw].toUpperCase()}</span>` : ''}</td>`
+      + `<td colspan="4"><div class="mx-noind">No indicators are set for this activity yet.`
+      + ` <button class="mind-add" onclick="openAddInd('${a.id}', '', 'Custom')">+ Add indicator</button></div></td></tr>`;
     // group consecutive visible indicators by their benefit
     const groups = [];
     vis.forEach(({ it, i }) => {
@@ -720,8 +726,8 @@ function renderPathwayOverview() {
   const sel = getSelected();
   const selIds = new Set(sel.map(a => a.id));
   const toShow = ecosystems.filter(e => e.activities.some(a => selIds.has(a.id)));
-  const PW_ORDER = ['PROTECT', 'MANAGE', 'RESTORE'];
-  const PW_LBL = { PROTECT:'Protect', MANAGE:'Manage', RESTORE:'Restore' };
+  const PW_ORDER = ['PROTECT', 'MANAGE', 'RESTORE', 'CONSERVE'];
+  const PW_LBL = INTV_LABEL;
   const host = document.getElementById('pathwayOverview');
   if (!host) return;
   if (!toShow.length) {
