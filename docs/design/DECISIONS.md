@@ -2226,9 +2226,16 @@ prototype has no such data, so it follows the pathway switches.
 **Wording.** Each activity is a single short line. There is no hover tooltip with examples; an
 earlier version moved bracketed examples into tooltips, and that was dropped.
 
-**Consequence.** Conservation ids (`wc-*`) are not in `js/f05-shared.js`, so they don't yet
-carry through to the F05 Monitoring Plan. `TODO(design): confirm the trigger rule, the final
-wording, and whether these activities need indicators in F05.`
+**Carried into F05.** The nine activities live in `js/f05-shared.js` as a fourth `ecosystems`
+entry (`id:'wildlife'`, `conservation:true`, pathway `CONSERVE`), so the Data Analyser card and
+the Monitoring Plan read the same `wc-*` ids. Monitoring Plan Step 1 shows it as a fourth
+card (the grid goes to four columns there, and the page drops its 1400 px cap and 80 px side
+padding for 32 px). It ignores the Ecosystem and Intervention filters. New Project (F05.0)
+does not show it: the shared builder only adds it when a page passes `{ conservation:true }`.
+No indicators exist for these activities, so Step 2 gives each selected one a row that says so,
+with **+ Add indicator**, rather than dropping it. They don't count as an ecosystem in the
+Step 2 summary. `TODO(design): confirm the trigger rule, the final wording, and which
+indicators these activities should carry.`
 
 ## DEC-101 · The Methodology follows Reference Methodology v3
 
@@ -2338,3 +2345,19 @@ points at `assets/help/tutorial-overview.mp4`.
   for the later phases, so two versions of the interface are visible in it.
 - The video's source project is `video-tutorial/`, which is local only (gitignored).
 
+
+## DEC-105 · The hero headline previews play once by themselves on a first visit
+
+**Context.** The hover previews on the hero headline (DEC-95) are easy to miss: nothing on the
+page says the three lines react to the pointer.
+
+**Decision.** On a visitor's first visit to the home page, the three lines light up one after
+another, each for about two seconds with its preview clip playing, then the headline returns to
+rest. A flag in `localStorage` (`nbs-hero-intro-seen`) keeps it from running again. From then on
+the previews show on hover only, as before. The script sets `.is-on` on a line, which the
+stylesheet treats the same as `:hover`.
+
+**Consequences.**
+- Hovering a line during the run stops the run and hands control to the pointer.
+- It does not run with reduced motion, on touch devices, or when `localStorage` is unavailable.
+- Clearing site data makes it run once more.

@@ -71,9 +71,10 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') wrap.classList.remove('open'); });
   }
 
-  /* Brand product switcher — the chevron beside the SCeNe mark.
-     Same open / outside-click / Escape contract as the profile dropdown,
-     but keeps aria-expanded in sync and returns focus to the button. */
+  /* Brand product switcher — the "Other Product" button beside the NbS Tool mark.
+     Hover only outlines it and shows the tooltip (CSS); the menu opens on
+     click / tap / Enter and closes on outside click and Escape (focus returns
+     to the button). */
   function initBrandSwitch() {
     var wrap = document.getElementById('brandSwitch');
     if (!wrap) return;

@@ -41,21 +41,31 @@ the `LINKS` array or a template function in `js/navbar.js`, never a pass over 12
 The bar spans the full viewport width with `var(--space-48)` side padding; the links stay
 centred via `.sitenav-links { margin: 0 auto }`.
 
-**Brand lockup.** `.sitenav-logo` is a two-mark lockup: the NbS Tool mark
-(`assets/nbs-logo-dark.png`, `.sitenav-logo-nbs`), a 1px `.sitenav-logo-rule` divider, then
-SCeNe Coalition (`assets/scene-logo.png`, `.sitenav-logo-scene`). Both `<img>` carry real `alt`
-text; the rule is `aria-hidden`. Marks shrink on the ≤860px breakpoint.
+**Brand mark.** `.sitenav-logo` holds the NbS Tool mark only (`assets/nbs-logo-dark.png`,
+`.sitenav-logo-nbs`), with real `alt` text. The SCeNe Coalition mark moved into the product
+switcher. The mark shrinks on the ≤860px breakpoint.
 
-**Product switcher (`.sitenav-brand` / `.sitenav-switch`).** A chevron button sits beside the
-SCeNe mark and discloses `#brandSwitchMenu`, listing the four coalition tools: NbS Tool (current,
-`aria-current="page"`), NbS Criteria, NbS Incubator, NbS Portfolio. Wired by `initBrandSwitch()`
-in `js/nav-mobile.js` — opens on click, closes on outside click and Escape (returning focus to
-the button), and keeps `aria-expanded` in sync. The menu is toggled with the `hidden` property,
-so it is removed from the a11y tree when closed.
+**Product switcher (`.sitenav-brand` / `.sitenav-switch`).** A text button, "Other Product" set on
+two lines with the language selector's 12px chevron after it, sits beside the mark, separated from it by a 1px `.sitenav-logo-rule`
+divider (`aria-hidden`), and discloses `#brandSwitchMenu`. The menu lists full logos, in
+order: SCeNe Coalition (the mark cropped from `assets/scene-logo.png` by CSS, with the name as live
+Poppins text on one line to match the product wordmarks; links to scenecoalition.org in a new tab), a
+divider (`.ssm-rule`), then NbS Tool (`aria-current="page"`, with a visible "Current" label,
+`.ssm-current`), NbS Criteria and NbS Portfolio. NbS Portfolio is disabled
+(`.is-disabled`, `aria-disabled="true"`): its logo is greyed out and it carries a neutral
+"Coming soon" tag (`.ssm-tag.ssm-soon`, same pill as "Current"). The product logos are the horizontal, dark-ink
+SVGs from the NbS logo family, in `assets/logos/`; each `<img>` carries the product name as
+`alt`. On hover or keyboard focus the button fills with `--neutral-500` (no outline;
+the 40px, `--radius-md` box matches `.sitenav-lang`) and shows a tooltip, "See other SCeNe Coalition NbS digital
+products" (`.sitenav-switch-tip`, styled like the Help tooltip, `aria-hidden` and wired as the
+button's `aria-describedby`; hidden while the menu is open). Hover never opens the menu. Wired by
+`initBrandSwitch()` in `js/nav-mobile.js`: opens on click, tap or Enter; closes on outside click
+and Escape (returning focus to the button). `aria-expanded` stays in sync. The menu is
+toggled with the `hidden` property, so it is removed from the a11y tree when closed.
 
-`TODO(design): NbS Criteria, Incubator and Portfolio have no destinations. They render as
-`.is-unavailable` non-links (dimmed, not focusable) rather than links to nowhere — supply URLs
-to turn them into `<a>`.`
+`TODO(design): NbS Criteria has no destination yet (Portfolio is "Coming soon"). It renders as a non-link
+(not focusable, no hover state) rather than links to nowhere — supply URLs to turn them into
+`<a>`. The menu logos are dark-ink only; the dark theme needs the `_light` variants.`
 
 | "Prop" | Type | Required | Default | Controls |
 |---|---|---|---|---|

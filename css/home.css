@@ -222,18 +222,19 @@ section { position: relative; }
   transition: opacity var(--motion-default), scale var(--motion-default);
 }
 .peek { position: absolute; inset: 0; opacity: 0; transition: opacity var(--motion-default); }
+/* .is-on is the scripted twin of :hover: the one-time intro on a first visit sets it on each line in turn. */
 @media (hover: hover) {
-  .hero h1 .hl:hover { color: var(--on-spring); }
-  .hero h1 .hl:hover::before { transform: scaleX(1); }
+  .hero h1 .hl:is(:hover, .is-on) { color: var(--on-spring); }
+  .hero h1 .hl:is(:hover, .is-on)::before { transform: scaleX(1); }
   /* keep the neighbours' ascenders and descenders above the block */
-  .hero h1:has(.hl:hover) .hl:not(:hover) { z-index: 1; }
+  .hero h1:has(.hl:is(:hover, .is-on)) .hl:not(:hover, .is-on) { z-index: 1; }
 }
 @media (hover: hover) and (min-width: 880px) {
   .hero .hero-peek { display: block; }
-  .hero-head:has(.hl:hover) .hero-peek { opacity: 1; scale: 1; }
-  .hero-head:has(.hl[data-peek="map"]:hover) .peek[data-peek="map"],
-  .hero-head:has(.hl[data-peek="measure"]:hover) .peek[data-peek="measure"],
-  .hero-head:has(.hl[data-peek="document"]:hover) .peek[data-peek="document"] { opacity: 1; }
+  .hero-head:has(.hl:is(:hover, .is-on)) .hero-peek { opacity: 1; scale: 1; }
+  .hero-head:has(.hl[data-peek="map"]:is(:hover, .is-on)) .peek[data-peek="map"],
+  .hero-head:has(.hl[data-peek="measure"]:is(:hover, .is-on)) .peek[data-peek="measure"],
+  .hero-head:has(.hl[data-peek="document"]:is(:hover, .is-on)) .peek[data-peek="document"] { opacity: 1; }
 }
 .hero-sub {
   margin: 26px 0 0; max-width: 56ch;
